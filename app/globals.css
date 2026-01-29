@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Enterprise-grade color system - Light Mode */
+    --background: var(--theme-background, 210 20% 98%); /* #FAFBFC - Warm Off-White (default) */
+    --foreground: 17 24 39; /* #111827 - Charcoal */
+    
+    --card: 0 0% 100%; /* #FFFFFF - White in HSL */
+    --card-foreground: 17 24 39; /* #111827 - Charcoal */
+    
+    --popover: 0 0% 100%; /* #FFFFFF - White in HSL */
+    --popover-foreground: 17 24 39; /* #111827 - Charcoal */
+    
+    --primary: var(--theme-primary, 215 28% 17%); /* #475569 - Slate Blue (default) */
+    --primary-foreground: 255 255 255; /* #FFFFFF - White */
+    
+    --secondary: 224 231 255; /* #E0E7FF - Light Indigo Tint */
+    --secondary-foreground: 23 37 84; /* #172554 - Darker Indigo */
+    
+    --muted: 249 250 251; /* #F9FAFB - Off-White */
+    --muted-foreground: 75 85 99; /* #4B5563 - Slate Gray */
+    
+    --accent: var(--theme-accent, 262 83% 58%); /* #7C3AED - Muted Purple (elegant, NOT yellow) */
+    --accent-foreground: 255 255 255; /* #FFFFFF - White */
+    
+    --destructive: 220 38 38; /* #DC2626 - Red */
+    --destructive-foreground: 255 255 255; /* #FFFFFF - White */
+    
+    --border: 229 231 235; /* #E5E7EB - Cool Gray */
+    --input: 229 231 235; /* #E5E7EB - Cool Gray */
+    --ring: var(--theme-primary, 215 28% 17%); /* #475569 - Slate Blue (default) */
+    
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    /* Enterprise-grade color system - Dark Mode */
+    --background: var(--theme-background, 210 20% 98%); /* #FAFBFC - Warm Off-White (default) */
+    --foreground: 248 250 252; /* #F8FAFC - Soft White */
+    
+    --card: 210 28% 10%; /* #0F172A - Dark Slate in HSL */
+    --card-foreground: 248 250 252; /* #F8FAFC - Soft White */
+    
+    --popover: 210 28% 10%; /* #0F172A - Dark Slate in HSL */
+    --popover-foreground: 248 250 252; /* #F8FAFC - Soft White */
+    
+    --primary: var(--theme-primary, 215 28% 17%); /* #475569 - Slate Blue (default) */
+    --primary-foreground: 255 255 255; /* #FFFFFF - White */
+    
+    --secondary: 210 28% 20%; /* #1E293B - Slate in HSL */
+    --secondary-foreground: 248 250 252; /* #F8FAFC - Soft White */
+    
+    --muted: 210 28% 10%; /* #0F172A - Dark Slate in HSL */
+    --muted-foreground: 215 20% 70%; /* #94A3B8 - Gray in HSL */
+    
+    --accent: var(--theme-accent, 262 83% 58%); /* #7C3AED - Muted Purple (elegant, NOT yellow) */
+    --accent-foreground: 255 255 255; /* #FFFFFF - White */
+    
+    --destructive: 220 38 38; /* #DC2626 - Red */
+    --destructive-foreground: 255 255 255; /* #FFFFFF - White */
+    
+    --border: 210 28% 20%; /* #1E293B - Slate in HSL */
+    --input: 210 28% 20%; /* #1E293B - Slate in HSL */
+    --ring: var(--theme-primary, 215 28% 17%); /* #475569 - Slate Blue (default) */
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Custom utility classes for enterprise theme */
+@layer utilities {
+  /* Brand colors */
+  .text-brand-primary {
+    color: #1E3A8A;
+  }
+  
+  .bg-brand-primary {
+    background-color: #1E3A8A;
+  }
+  
+  .bg-brand-primary-soft {
+    background-color: #E0E7FF;
+  }
+  
+  /* Success/Compliance colors */
+  .text-success {
+    color: #059669;
+  }
+  
+  .bg-success {
+    background-color: #059669;
+  }
+  
+  .bg-success-soft {
+    background-color: #D1FAE5;
+  }
+  
+  /* Warning/CTA colors - Now uses Muted Purple (NO yellow) */
+  .text-warning {
+    color: #7C3AED;
+  }
+  
+  .bg-warning {
+    background-color: #7C3AED;
+  }
+  
+  .bg-warning-soft {
+    background-color: #EDE9FE;
+  }
+  
+  /* Error colors */
+  .bg-error-soft {
+    background-color: #FEE2E2;
+  }
+  
+  /* Info colors */
+  .bg-info-soft {
+    background-color: #DBEAFE;
+  }
+}

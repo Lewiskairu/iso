@@ -1,0 +1,4 @@
+ id | assessment_id | question_id | answer | evidence_url | evidence_status 
+----+---------------+-------------+--------+--------------+-----------------
+(0 rows)
+
