@@ -67,3 +67,7 @@ UPDATE site_settings SET "type" = 'file' WHERE "key" = 'company_logo';
 
 
 
+
+
+
+

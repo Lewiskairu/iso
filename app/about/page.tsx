@@ -12,7 +12,7 @@ export default async function AboutPage() {
     <main className="bg-white min-h-screen">
       {/* Hero Section */}
       <section className="w-full bg-gradient-to-br from-blue-600 to-blue-400 py-12 px-4 flex flex-col items-center text-center relative">
-        <Image src={settings.companyLogo} alt="Organization Logo" width={120} height={120} className="mx-auto rounded-full shadow-lg bg-white p-2" />
+        <Image src={settings.companyLogo} alt="Organization Logo" width={180} height={180} className="mx-auto rounded-full shadow-lg bg-white p-2" />
         <h1 className="mt-6 text-4xl md:text-5xl font-extrabold text-white tracking-tight">{settings.companyName}</h1>
         <div className="relative w-full max-w-2xl mx-auto mt-8">
           <Image src="/images/team-celebration.jpg" alt="Team Celebration" width={800} height={320} className="rounded-2xl shadow-xl w-full object-cover" priority />

@@ -7,8 +7,7 @@ import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { MobileSidebar } from "./MobileSidebar"
 import { ThemeToggle } from "./ThemeToggle"
-import { ShoppingCart } from "lucide-react"
-import CartIcon from "./CartIcon"
+import CartIcon from "@/components/cart/CartIcon"
 
 interface HeaderClientProps {
   companyName: string
@@ -26,19 +25,19 @@ export default function HeaderClient({ companyName, companyLogo }: HeaderClientP
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-white/95 dark:bg-gray-900/95 backdrop-blur supports-[backdrop-filter]:bg-white/60 dark:supports-[backdrop-filter]:bg-gray-900/60">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+      <div className="container mx-auto flex h-20 items-center justify-between px-4">
         <div className="flex items-center gap-4">
           <MobileSidebar />
           <Link href="/" className="flex items-center space-x-3">
-          {companyLogo && companyLogo !== "/logo.png" && (
-            <Image
-              src={companyLogo}
-              alt={companyName}
-              width={40}
-              height={40}
-              className="h-10 w-10 object-contain"
-            />
-          )}
+            {companyLogo && companyLogo !== "/logo.png" && (
+              <Image
+                src={companyLogo}
+                alt={companyName}
+                width={64}
+                height={64}
+                className="h-16 w-16 object-contain"
+              />
+            )}
             <span className="text-xl font-bold text-gray-900 dark:text-white">{companyName}</span>
           </Link>
         </div>
@@ -48,24 +47,24 @@ export default function HeaderClient({ companyName, companyLogo }: HeaderClientP
             <>
               <div className="hidden md:flex items-center space-x-2">
                 <Link href="/dashboard">
-                  <Button 
-                    variant="ghost" 
+                  <Button
+                    variant="ghost"
                     className={pathname === "/dashboard" || (pathname?.startsWith("/dashboard") && !pathname?.startsWith("/admin")) ? "bg-gray-100 dark:bg-gray-800" : ""}
                   >
                     Dashboard
                   </Button>
                 </Link>
                 <Link href="/products">
-                  <Button 
-                    variant="ghost" 
+                  <Button
+                    variant="ghost"
                     className={pathname === "/products" ? "bg-gray-100 dark:bg-gray-800" : ""}
                   >
                     Products
                   </Button>
                 </Link>
                 <Link href="/about">
-                  <Button 
-                    variant="ghost" 
+                  <Button
+                    variant="ghost"
                     className={pathname === "/about" ? "bg-gray-100 dark:bg-gray-800" : ""}
                   >
                     About
