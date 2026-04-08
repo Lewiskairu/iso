@@ -3,9 +3,9 @@ import { requireRole } from "@/lib/auth-helpers"
 import { queryOne, query, queryAll } from "@/lib/db"
 import { generateId } from "@/lib/db-helpers"
 import { addProductImage } from '@/lib/db-helpers-products'
-import { promises as fs } from "fs"
 import path from "path"
 import { isValidImageFile, validateImageMagicBytes } from "@/lib/file-validation"
+import { uploadFileToSupabase } from "@/lib/supabase-storage"
 
 export async function POST(req: NextRequest) {
   await requireRole("ADMIN")
@@ -65,10 +65,10 @@ export async function POST(req: NextRequest) {
 
       const ext = path.extname(img.name).toLowerCase() || ".jpg"
       const fileName = `product_${Date.now()}_${Math.random().toString(36).slice(2)}${ext}`
-      const uploadPath = path.join(process.cwd(), "public", "uploads", fileName)
-      await fs.writeFile(uploadPath, buffer)
-      const imageUrl = `/uploads/${fileName}`
-      await addProductImage(id, imageUrl, sortOrder++)
+
+      const uploadedUrl = await uploadFileToSupabase(buffer, fileName, 'uploads', (img as File).type)
+
+      await addProductImage(id, uploadedUrl, sortOrder++)
     }
   }
   const created = await queryOne(

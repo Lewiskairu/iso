@@ -4,11 +4,11 @@ import { createLead } from "@/lib/db-helpers-leads"
 import { getAllIsoStandards } from "@/lib/db-helpers-assessments"
 import bcrypt from "bcryptjs"
 import { z } from "zod"
-import { writeFile } from "fs/promises"
 import path from "path"
 import { v4 as uuidv4 } from "uuid"
 import { countAndCheckRateLimit } from "@/lib/rate-limit"
 import { isValidImageFile, validateImageMagicBytes } from "@/lib/file-validation"
+import { uploadFileToSupabase } from "@/lib/supabase-storage"
 
 const signupSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -82,13 +82,8 @@ export async function POST(request: NextRequest) {
         // Create unique filename - force extension to be safe
         const ext = logoFile.name.split('.').pop()?.toLowerCase() || 'jpg'
         const filename = `${uuidv4()}-${companyName.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'logo'}.${ext}`
-        const uploadDir = path.join(process.cwd(), "public/uploads")
 
-        // Ensure directory exists (optional, usually exists)
-        // await mkdir(uploadDir, { recursive: true }) 
-
-        await writeFile(path.join(uploadDir, filename), buffer)
-        companyLogoUrl = `/uploads/${filename}`
+        companyLogoUrl = await uploadFileToSupabase(buffer, filename, 'uploads', logoFile.type)
       } catch (err) {
         console.error("Error uploading logo:", err)
         // Continue without logo if upload fails

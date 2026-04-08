@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server"
 import { requireRole } from "@/lib/auth-helpers"
 import { queryOne, query } from "@/lib/db"
 import { addProductImage } from '@/lib/db-helpers-products'
-import { promises as fs } from "fs"
 import path from "path"
 import { isValidImageFile, validateImageMagicBytes } from "@/lib/file-validation"
+import { uploadFileToSupabase } from "@/lib/supabase-storage"
 
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   await requireRole("ADMIN")
@@ -44,9 +44,8 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 
     const ext = path.extname(image.name).toLowerCase() || ".jpg"
     const fileName = `product_${Date.now()}_${Math.random().toString(36).slice(2)}${ext}`
-    const uploadPath = path.join(process.cwd(), "public", "uploads", fileName)
-    await fs.writeFile(uploadPath, buffer)
-    imageUrl = `/uploads/${fileName}`
+
+    imageUrl = await uploadFileToSupabase(buffer, fileName, 'uploads', (image as File).type)
     // Optionally add to product_images as well
     await addProductImage(id, imageUrl, 0)
   }
@@ -62,9 +61,9 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 
       const ext = path.extname(img.name).toLowerCase() || ".jpg"
       const fileName = `product_${Date.now()}_${Math.random().toString(36).slice(2)}${ext}`
-      const uploadPath = path.join(process.cwd(), "public", "uploads", fileName)
-      await fs.writeFile(uploadPath, buffer)
-      const currentImageUrl = `/uploads/${fileName}`
+
+      const currentImageUrl = await uploadFileToSupabase(buffer, fileName, 'uploads', (img as File).type)
+
       await addProductImage(id, currentImageUrl, sortOrder++)
     }
   }

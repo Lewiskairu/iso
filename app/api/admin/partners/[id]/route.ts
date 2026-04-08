@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
 import { requireRole } from "@/lib/auth-helpers"
 import { query, queryOne } from '@/lib/db'
-import fs from 'fs'
 import path from 'path'
 import { isValidImageFile, validateImageMagicBytes } from "@/lib/file-validation"
+import { uploadFileToSupabase, deleteFileFromSupabase } from "@/lib/supabase-storage"
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
     try {
@@ -14,16 +14,8 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
         const partner = await queryOne('SELECT logo_url FROM partners WHERE id = $1', [id])
         if (!partner) return NextResponse.json({ error: "Partner not found" }, { status: 404 })
 
-        // Delete file if it exists and is local
-        if (partner.logo_url && partner.logo_url.startsWith('/uploads/')) {
-            const filePath = path.join(process.cwd(), 'public', partner.logo_url)
-            if (fs.existsSync(filePath)) {
-                try {
-                    fs.unlinkSync(filePath)
-                } catch (e) {
-                    console.error("Failed to delete file:", e)
-                }
-            }
+        if (partner.logo_url) {
+            await deleteFileFromSupabase(partner.logo_url)
         }
 
         await query('DELETE FROM partners WHERE id = $1', [id])
@@ -58,21 +50,14 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
             const buffer = Buffer.from(await file.arrayBuffer())
             if (!validateImageMagicBytes(buffer)) return NextResponse.json({ error: "Invalid image content" }, { status: 400 })
 
-            const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'partners')
-            if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true })
-
             const ext = path.extname(file.name).toLowerCase() || ".png"
             const fileName = Date.now() + '-' + name.replace(/\s+/g, '_') + ext
-            const filePath = path.join(uploadDir, fileName)
 
-            fs.writeFileSync(filePath, buffer)
+            logoUrl = await uploadFileToSupabase(buffer, fileName, 'partners', file.type)
 
-            logoUrl = `/uploads/partners/${fileName}`
-
-            // Delete old logo
-            if (current.logo_url && current.logo_url.startsWith('/uploads/') && current.logo_url !== logoUrl) {
-                const oldPath = path.join(process.cwd(), 'public', current.logo_url)
-                if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath)
+            // Delete old logo using helper
+            if (current.logo_url && current.logo_url !== logoUrl) {
+                await deleteFileFromSupabase(current.logo_url)
             }
         }
 

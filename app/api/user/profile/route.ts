@@ -3,9 +3,10 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { getUserById, updateUser } from "@/lib/db-helpers"
 import { getLeadByUserId, updateLead } from "@/lib/db-helpers-leads"
-import { writeFile } from "fs/promises"
 import path from "path"
 import { v4 as uuidv4 } from "uuid"
+import { uploadFileToSupabase } from "@/lib/supabase-storage"
+import { isValidImageFile, validateImageMagicBytes } from "@/lib/file-validation"
 
 export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions)
@@ -62,12 +63,21 @@ export async function PUT(request: NextRequest) {
         // Handle File Upload
         let companyLogoUrl: string | undefined = undefined
         if (logoFile && logoFile.size > 0) {
+            const validation = isValidImageFile(logoFile)
+            if (!validation.valid) {
+                return NextResponse.json({ error: validation.error }, { status: 400 })
+            }
+
             try {
                 const buffer = Buffer.from(await logoFile.arrayBuffer())
-                const filename = `${uuidv4()}-${logoFile.name.replace(/\s+/g, '-')}`
-                const uploadDir = path.join(process.cwd(), "public/uploads")
-                await writeFile(path.join(uploadDir, filename), buffer)
-                companyLogoUrl = `/uploads/${filename}`
+                if (!validateImageMagicBytes(buffer)) {
+                    return NextResponse.json({ error: "Invalid image content" }, { status: 400 })
+                }
+
+                const ext = logoFile.name.split('.').pop()?.toLowerCase() || 'jpg'
+                const filename = `${uuidv4()}-profile-logo.${ext}`
+
+                companyLogoUrl = await uploadFileToSupabase(buffer, filename, 'uploads', logoFile.type)
             } catch (err) {
                 console.error("Error uploading logo:", err)
             }
