@@ -5,6 +5,7 @@ import { generateId } from "@/lib/db-helpers"
 import { addProductImage } from '@/lib/db-helpers-products'
 import { promises as fs } from "fs"
 import path from "path"
+import { isValidImageFile, validateImageMagicBytes } from "@/lib/file-validation"
 
 export async function POST(req: NextRequest) {
   await requireRole("ADMIN")
@@ -49,8 +50,20 @@ export async function POST(req: NextRequest) {
   let sortOrder = 0
   for (const img of images) {
     if (img && typeof img === "object" && "arrayBuffer" in img) {
+      // Validate the file before processing
+      const validation = isValidImageFile(img as File)
+      if (!validation.valid) {
+        return NextResponse.json({ error: `Image validation failed: ${validation.error}` }, { status: 400 })
+      }
+
       const buffer = Buffer.from(await img.arrayBuffer())
-      const ext = path.extname(img.name) || ".jpg"
+
+      // Validate magic bytes
+      if (!validateImageMagicBytes(buffer)) {
+        return NextResponse.json({ error: "Invalid image content" }, { status: 400 })
+      }
+
+      const ext = path.extname(img.name).toLowerCase() || ".jpg"
       const fileName = `product_${Date.now()}_${Math.random().toString(36).slice(2)}${ext}`
       const uploadPath = path.join(process.cwd(), "public", "uploads", fileName)
       await fs.writeFile(uploadPath, buffer)

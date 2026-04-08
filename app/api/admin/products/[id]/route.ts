@@ -4,6 +4,7 @@ import { queryOne, query } from "@/lib/db"
 import { addProductImage } from '@/lib/db-helpers-products'
 import { promises as fs } from "fs"
 import path from "path"
+import { isValidImageFile, validateImageMagicBytes } from "@/lib/file-validation"
 
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   await requireRole("ADMIN")
@@ -35,8 +36,13 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
   let imageUrl = null
   const image = formData.get("image")
   if (image && typeof image === "object" && "arrayBuffer" in image) {
+    const validation = isValidImageFile(image as File)
+    if (!validation.valid) return NextResponse.json({ error: validation.error }, { status: 400 })
+
     const buffer = Buffer.from(await image.arrayBuffer())
-    const ext = path.extname(image.name) || ".jpg"
+    if (!validateImageMagicBytes(buffer)) return NextResponse.json({ error: "Invalid image content" }, { status: 400 })
+
+    const ext = path.extname(image.name).toLowerCase() || ".jpg"
     const fileName = `product_${Date.now()}_${Math.random().toString(36).slice(2)}${ext}`
     const uploadPath = path.join(process.cwd(), "public", "uploads", fileName)
     await fs.writeFile(uploadPath, buffer)
@@ -48,13 +54,18 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
   let sortOrder = 0
   for (const img of images) {
     if (img && typeof img === "object" && "arrayBuffer" in img) {
+      const validation = isValidImageFile(img as File)
+      if (!validation.valid) continue
+
       const buffer = Buffer.from(await img.arrayBuffer())
-      const ext = path.extname(img.name) || ".jpg"
+      if (!validateImageMagicBytes(buffer)) continue
+
+      const ext = path.extname(img.name).toLowerCase() || ".jpg"
       const fileName = `product_${Date.now()}_${Math.random().toString(36).slice(2)}${ext}`
       const uploadPath = path.join(process.cwd(), "public", "uploads", fileName)
       await fs.writeFile(uploadPath, buffer)
-      const imageUrl = `/uploads/${fileName}`
-      await addProductImage(id, imageUrl, sortOrder++)
+      const currentImageUrl = `/uploads/${fileName}`
+      await addProductImage(id, currentImageUrl, sortOrder++)
     }
   }
   if (!name || !price || !currency || !sku || !type) {

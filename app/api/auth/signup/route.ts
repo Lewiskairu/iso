@@ -7,6 +7,8 @@ import { z } from "zod"
 import { writeFile } from "fs/promises"
 import path from "path"
 import { v4 as uuidv4 } from "uuid"
+import { countAndCheckRateLimit } from "@/lib/rate-limit"
+import { isValidImageFile, validateImageMagicBytes } from "@/lib/file-validation"
 
 const signupSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -18,6 +20,17 @@ const signupSchema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  // 1. Rate Limiting
+  const ip = request.ip || request.headers.get("x-forwarded-for") || "unknown-ip"
+  const rateLimitResult = countAndCheckRateLimit(`signup_${ip}`, 5, 2 * 60 * 1000) // 5 attempts per 2 mins
+
+  if (!rateLimitResult.allowed) {
+    return NextResponse.json(
+      { error: "Too many signup attempts. Please try again later." },
+      { status: 429, headers: { "Retry-After": "120" } }
+    )
+  }
+
   try {
     const formData = await request.formData()
 
@@ -50,13 +63,25 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Handle File Upload
+    // Handle File Upload securely
     let companyLogoUrl: string | null = null
     if (logoFile && logoFile.size > 0) {
+      const validation = isValidImageFile(logoFile)
+      if (!validation.valid) {
+        return NextResponse.json({ error: validation.error || "Invalid file" }, { status: 400 })
+      }
+
       try {
         const buffer = Buffer.from(await logoFile.arrayBuffer())
-        // Create unique filename
-        const filename = `${uuidv4()}-${logoFile.name.replace(/\s+/g, '-')}`
+
+        // Final sanity check: magic bytes
+        if (!validateImageMagicBytes(buffer)) {
+          return NextResponse.json({ error: "File content does not match image extension" }, { status: 400 })
+        }
+
+        // Create unique filename - force extension to be safe
+        const ext = logoFile.name.split('.').pop()?.toLowerCase() || 'jpg'
+        const filename = `${uuidv4()}-${companyName.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'logo'}.${ext}`
         const uploadDir = path.join(process.cwd(), "public/uploads")
 
         // Ensure directory exists (optional, usually exists)

@@ -5,6 +5,7 @@ import { CustomAdapter } from "./auth-custom-adapter"
 import { getUserByEmail, createUser } from "./db-helpers"
 import { getLeadByUserId } from "./db-helpers-leads"
 import bcrypt from "bcryptjs"
+import { countAndCheckRateLimit } from "./rate-limit"
 
 const providers: any[] = [
   CredentialsProvider({
@@ -16,6 +17,12 @@ const providers: any[] = [
     async authorize(credentials) {
       if (!credentials?.email || !credentials?.password) {
         throw new Error("Email and password required")
+      }
+
+      // Check Rate Limit (5 attempts per 2 minutes per email)
+      const rateLimitResult = countAndCheckRateLimit(`login_${credentials.email.toLowerCase()}`, 5, 2 * 60 * 1000)
+      if (!rateLimitResult.allowed) {
+        throw new Error("Too many login attempts. Please try again later.")
       }
 
       const user = await getUserByEmail(credentials.email)

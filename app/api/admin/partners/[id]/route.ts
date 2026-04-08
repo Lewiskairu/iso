@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/auth-helpers"
 import { query, queryOne } from '@/lib/db'
 import fs from 'fs'
 import path from 'path'
+import { isValidImageFile, validateImageMagicBytes } from "@/lib/file-validation"
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
     try {
@@ -51,12 +52,19 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 
         // Handle new logo upload
         if (file && file.size > 0) {
+            const validation = isValidImageFile(file)
+            if (!validation.valid) return NextResponse.json({ error: validation.error }, { status: 400 })
+
+            const buffer = Buffer.from(await file.arrayBuffer())
+            if (!validateImageMagicBytes(buffer)) return NextResponse.json({ error: "Invalid image content" }, { status: 400 })
+
             const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'partners')
             if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true })
 
-            const fileName = Date.now() + '-' + file.name.replace(/\s+/g, '_')
+            const ext = path.extname(file.name).toLowerCase() || ".png"
+            const fileName = Date.now() + '-' + name.replace(/\s+/g, '_') + ext
             const filePath = path.join(uploadDir, fileName)
-            const buffer = Buffer.from(await file.arrayBuffer())
+
             fs.writeFileSync(filePath, buffer)
 
             logoUrl = `/uploads/partners/${fileName}`
