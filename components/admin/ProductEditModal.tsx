@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useEffect, useState } from "react"
-import { Dialog } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -17,14 +17,14 @@ interface ProductEditModalProps {
   currencySymbol: string
 }
 
-export default function ProductEditModal({ 
-  open, 
-  onClose, 
-  onEdit, 
-  product, 
-  categories, 
-  currency, 
-  currencySymbol 
+export default function ProductEditModal({
+  open,
+  onClose,
+  onEdit,
+  product,
+  categories,
+  currency,
+  currencySymbol
 }: ProductEditModalProps) {
   // Initialize with empty values first
   const [form, setForm] = useState({
@@ -42,10 +42,10 @@ export default function ProductEditModal({
     subCategoryId: "",
     stock: ""
   })
-  
+
   const [images, setImages] = useState<File[]>([])
   const [imagePreviews, setImagePreviews] = useState<string[]>([])
-  const [existingImages, setExistingImages] = useState<{id:number, url:string}[]>([])
+  const [existingImages, setExistingImages] = useState<{ id: number, url: string }[]>([])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
   const [isLoaded, setIsLoaded] = useState(false)
@@ -55,7 +55,7 @@ export default function ProductEditModal({
   useEffect(() => {
     if (open && product) {
       console.log("Loading product for edit:", product)
-      
+
       // Reset form with product data
       setForm({
         name: product.name || "",
@@ -72,10 +72,10 @@ export default function ProductEditModal({
         subCategoryId: product.subCategoryId || "",
         stock: product.stock?.toString() || "0"
       })
-      
+
       // Fetch existing images from backend (assume API: /api/admin/products/[id]/images)
       fetch(`/api/admin/products/${product.id}/images`).then(r => r.json()).then(imgs => {
-        setExistingImages(imgs.map((img:any) => ({id: img.id, url: img.imageUrl})) || [])
+        setExistingImages(imgs.map((img: any) => ({ id: img.id, url: img.imageUrl })) || [])
       })
       setImages([])
       setImagePreviews([])
@@ -85,7 +85,7 @@ export default function ProductEditModal({
 
       // Fetch all products and recommended products when modal opens
       // fetch("/api/admin/products?all=1").then(r => r.json()).then(setAllProducts)
-      fetch(`/api/admin/products/${product.id}/recommended`).then(r => r.json()).then(ids => setRecommendedIds(ids.map((c:any) => c.id)))
+      fetch(`/api/admin/products/${product.id}/recommended`).then(r => r.json()).then(ids => setRecommendedIds(ids.map((c: any) => c.id)))
     } else {
       setIsLoaded(false)
     }
@@ -95,7 +95,7 @@ export default function ProductEditModal({
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
     console.log(`Changing ${name} to:`, value)
-    
+
     setForm(prev => ({
       ...prev,
       [name]: value
@@ -106,7 +106,7 @@ export default function ProductEditModal({
   const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const { name, value } = e.target
     console.log(`Changing ${name} to:`, value)
-    
+
     setForm(prev => ({
       ...prev,
       [name]: value
@@ -117,7 +117,7 @@ export default function ProductEditModal({
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const { name, value } = e.target
     console.log(`Changing ${name} to:`, value)
-    
+
     setForm(prev => ({
       ...prev,
       [name]: value
@@ -161,7 +161,7 @@ export default function ProductEditModal({
     e.preventDefault()
     setSaving(true)
     setError("")
-    
+
     try {
       // Validate required fields
       if (!form.name.trim()) {
@@ -176,7 +176,7 @@ export default function ProductEditModal({
 
       // Create FormData object
       const formData = new FormData()
-      
+
       // Append all form data
       formData.append('name', form.name.trim())
       formData.append('description', form.description || '')
@@ -184,7 +184,7 @@ export default function ProductEditModal({
       formData.append('stock', form.stock)
       formData.append('active', form.active)
       formData.append('currency', currency)
-      
+
       // Optional fields
       if (form.previousPrice) formData.append('previousPrice', form.previousPrice)
       if (form.specialPrice) formData.append('specialPrice', form.specialPrice)
@@ -194,12 +194,12 @@ export default function ProductEditModal({
       if (form.type) formData.append('type', form.type)
       if (form.mainCategoryId) formData.append('mainCategoryId', form.mainCategoryId)
       if (form.subCategoryId) formData.append('subCategoryId', form.subCategoryId)
-      
+
       // Append all images to FormData
       images.forEach((img, idx) => formData.append('images', img))
-      
+
       console.log("Submitting form data...")
-      
+
       // Call the parent's onEdit function
       await onEdit(product.id, formData)
 
@@ -209,10 +209,10 @@ export default function ProductEditModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ recommendedCategoryIds: recommendedIds })
       })
-      
+
       // Success - close modal
       onClose()
-      
+
     } catch (err: any) {
       console.error("Edit error:", err)
       setError(err.message || "Failed to update product")
@@ -224,29 +224,29 @@ export default function ProductEditModal({
   if (!isLoaded && open) {
     return (
       <Dialog open={open} onOpenChange={onClose}>
-        <Dialog.Content>
-          <Dialog.Title>Loading Product...</Dialog.Title>
+        <DialogContent>
+          <DialogTitle>Loading Product...</DialogTitle>
           <div className="flex justify-center py-8">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
           </div>
-        </Dialog.Content>
+        </DialogContent>
       </Dialog>
     )
   }
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <Dialog.Content>
-        <Dialog.Title className="text-xl font-semibold">
+      <DialogContent>
+        <DialogTitle className="text-xl font-semibold">
           Edit Product: {product?.name || "Product"}
-        </Dialog.Title>
+        </DialogTitle>
         <div className="text-gray-500 text-sm mb-2">Make changes to the product information</div>
         <div className="max-h-[70vh] overflow-y-auto pr-2">
           <form onSubmit={handleSubmit} className="space-y-6 mt-4">
             {/* Basic Information */}
             <div className="space-y-4">
               <h3 className="font-medium text-lg">Basic Information</h3>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="name">Product Name *</Label>
@@ -260,7 +260,7 @@ export default function ProductEditModal({
                     className="w-full"
                   />
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="sku">SKU</Label>
                   <Input
@@ -272,7 +272,7 @@ export default function ProductEditModal({
                     className="w-full"
                   />
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="price">Price ({currencySymbol}) *</Label>
                   <Input
@@ -287,7 +287,7 @@ export default function ProductEditModal({
                     className="w-full"
                   />
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="previousPrice">Previous Price ({currencySymbol})</Label>
                   <Input
@@ -301,7 +301,7 @@ export default function ProductEditModal({
                     className="w-full"
                   />
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="stock">Stock Quantity *</Label>
                   <Input
@@ -315,7 +315,7 @@ export default function ProductEditModal({
                     className="w-full"
                   />
                 </div>
-                
+
                 {/* Category Selection */}
                 <div className="space-y-2">
                   <Label htmlFor="mainCategoryId">Main Category</Label>
@@ -333,7 +333,7 @@ export default function ProductEditModal({
                     ))}
                   </select>
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="subCategoryId">Sub Category</Label>
                   <select
@@ -350,7 +350,7 @@ export default function ProductEditModal({
                   </select>
                 </div>
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
                 <Textarea
@@ -368,7 +368,7 @@ export default function ProductEditModal({
             {/* Special Offer */}
             <div className="space-y-4 border-t pt-4">
               <h3 className="font-medium text-lg">Special Offer</h3>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="specialActive">Special Offer Active</Label>
@@ -383,7 +383,7 @@ export default function ProductEditModal({
                     <option value="true">Yes</option>
                   </select>
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="specialPrice">Special Price ({currencySymbol})</Label>
                   <Input
@@ -397,7 +397,7 @@ export default function ProductEditModal({
                     className="w-full"
                   />
                 </div>
-                
+
                 <div className="space-y-2 md:col-span-2">
                   <Label htmlFor="specialEvent">Special Event Name</Label>
                   <Input
@@ -415,7 +415,7 @@ export default function ProductEditModal({
             {/* Status */}
             <div className="space-y-4 border-t pt-4">
               <h3 className="font-medium text-lg">Status</h3>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="active">Product Status</Label>
@@ -430,7 +430,7 @@ export default function ProductEditModal({
                     <option value="false">Inactive</option>
                   </select>
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="type">Product Type</Label>
                   <select
@@ -451,7 +451,7 @@ export default function ProductEditModal({
             {/* Multiple Images Upload */}
             <div className="space-y-4 border-t pt-4">
               <h3 className="font-medium text-lg">Product Images</h3>
-              
+
               <div className="space-y-2">
                 <Label>Upload New Images</Label>
                 <Input
@@ -461,20 +461,20 @@ export default function ProductEditModal({
                   onChange={handleImagesChange}
                   className="w-full"
                 />
-                
+
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '8px 0' }}>
                   {imagePreviews.map((src, idx) => (
                     <div key={idx} style={{ position: 'relative' }}>
                       <img src={src} alt="Preview" style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }} />
                       <Button type="button" size="sm" onClick={() => handleRemoveImage(idx)} style={{ position: 'absolute', top: 0, right: 0 }}>✕</Button>
                       <div style={{ display: 'flex', justifyContent: 'center', marginTop: 2 }}>
-                        <Button type="button" size="xs" onClick={() => handleMoveImage(idx, idx-1)} disabled={idx===0}>↑</Button>
-                        <Button type="button" size="xs" onClick={() => handleMoveImage(idx, idx+1)} disabled={idx===imagePreviews.length-1}>↓</Button>
+                        <Button type="button" size="xs" onClick={() => handleMoveImage(idx, idx - 1)} disabled={idx === 0}>↑</Button>
+                        <Button type="button" size="xs" onClick={() => handleMoveImage(idx, idx + 1)} disabled={idx === imagePreviews.length - 1}>↓</Button>
                       </div>
                     </div>
                   ))}
                 </div>
-                
+
                 {/* Existing Images */}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '8px 0' }}>
                   {existingImages.map((img, idx) => (
@@ -540,7 +540,7 @@ export default function ProductEditModal({
             </div>
           </form>
         </div>
-      </Dialog.Content>
+      </DialogContent>
     </Dialog>
   )
 }
