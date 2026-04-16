@@ -1,11 +1,10 @@
-"use client"
+﻿"use client"
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import DisclaimerBanner from "@/components/DisclaimerBanner"
 import type { IsoStandard } from "@/lib/db-helpers-assessments"
 
 export default function NewAssessmentPage() {
@@ -67,13 +66,12 @@ export default function NewAssessmentPage() {
       <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
           <Link href="/assessments" className="text-blue-600 hover:text-blue-700 mb-4 inline-block">
-            ← Back to Assessments
+            â† Back to Assessments
           </Link>
           <h1 className="text-3xl font-bold text-gray-900">Start New Assessment</h1>
           <p className="text-gray-600 mt-2">Select an ISO standard to begin your self-assessment</p>
         </div>
 
-        <DisclaimerBanner />
 
         {/* Terms and Conditions Checkbox */}
         <div className="mb-6 p-4 bg-gray-100 rounded border">

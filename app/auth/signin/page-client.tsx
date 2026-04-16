@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useState } from "react"
 import { signIn } from "next-auth/react"
@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button"
 import { ButtonWithLoader } from "@/components/ui/button-with-loader"
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/auth/PasswordInput"
-import DisclaimerBanner from "@/components/DisclaimerBanner"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -203,7 +202,6 @@ export default function SignInPageClient({ companyLogo, companyName }: SignInPag
             </CardContent>
           </Card>
 
-          <DisclaimerBanner />
         </div>
       </div>
     </>

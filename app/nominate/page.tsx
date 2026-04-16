@@ -1,5 +1,4 @@
-import { NominationForm } from "@/components/nominations/NominationForm"
-import DisclaimerBanner from "@/components/DisclaimerBanner"
+﻿import { NominationForm } from "@/components/nominations/NominationForm"
 import Link from "next/link"
 
 export const metadata = {
@@ -26,7 +25,6 @@ export default function NominatePage() {
                         </p>
                     </div>
 
-                    <DisclaimerBanner />
 
                     <div className="mt-12">
                         <NominationForm />
@@ -34,7 +32,7 @@ export default function NominatePage() {
 
                     <div className="text-center mt-12">
                         <Link href="/" className="text-blue-600 hover:text-blue-700 font-medium transition-colors">
-                            ← Back to Home
+                            â† Back to Home
                         </Link>
                     </div>
                 </div>

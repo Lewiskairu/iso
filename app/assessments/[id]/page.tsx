@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import DisclaimerBanner from "@/components/DisclaimerBanner"
+
 import QuestionRenderer from "@/components/questions/QuestionRenderer"
 import { PageLoader } from "@/components/ui/loader"
 import { useToast } from "@/components/ui/use-toast"
@@ -264,7 +264,7 @@ export default function AssessmentPage({ params }: PageProps) {
           </div>
         </div>
 
-        <DisclaimerBanner />
+
 
         {/* Clause Navigation */}
         <Card className="mb-6">

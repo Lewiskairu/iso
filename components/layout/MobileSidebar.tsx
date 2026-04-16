@@ -17,7 +17,9 @@ import {
   FileCheck,
   Building2,
   FolderTree,
+  LogOut,
 } from "lucide-react"
+import { signOut } from "next-auth/react"
 import { cn } from "@/lib/utils"
 
 interface NavItem {
@@ -246,6 +248,16 @@ export function MobileSidebar() {
                     </Link>
                   )
                 })}
+                
+                <div className="pt-4 mt-8 border-t border-gray-200 dark:border-gray-800">
+                    <button
+                      onClick={() => signOut({ callbackUrl: "/" })}
+                      className="flex w-full items-center space-x-3 rounded-lg px-3 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors"
+                    >
+                      <LogOut className="h-5 w-5" />
+                      <span>Log out</span>
+                    </button>
+                </div>
               </nav>
             </div>
           </div>

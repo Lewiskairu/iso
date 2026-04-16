@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useSession } from "next-auth/react"
+import DisclaimerBanner from "@/components/DisclaimerBanner"
 
 export default function TermsAcceptPage() {
   const { data: session } = useSession();
@@ -50,6 +51,7 @@ export default function TermsAcceptPage() {
   return (
     <div className="max-w-2xl mx-auto p-6 bg-white rounded shadow mt-10">
       <h1 className="text-2xl font-bold mb-4">{terms.title}</h1>
+      <DisclaimerBanner />
       <div className="prose max-h-96 overflow-y-auto border p-4 mb-4" style={{ whiteSpace: 'pre-line' }}>
         {terms.content}
       </div>

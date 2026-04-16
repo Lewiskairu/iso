@@ -1,4 +1,4 @@
-import { getServerSession } from "next-auth"
+﻿import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import Link from "next/link"
@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { getAssessmentsByUser } from "@/lib/db-helpers-assessments"
 import { formatDate } from "@/lib/utils"
-import DisclaimerBanner from "@/components/DisclaimerBanner"
 
 export default async function AssessmentsPage() {
   const session = await getServerSession(authOptions)
@@ -30,7 +29,6 @@ export default async function AssessmentsPage() {
           </Link>
         </div>
 
-        <DisclaimerBanner />
 
         {assessments.length === 0 ? (
           <Card>
@@ -53,7 +51,7 @@ export default async function AssessmentsPage() {
                       </CardTitle>
                       <CardDescription>
                         Created {formatDate(assessment.createdAt)}
-                        {assessment.completedAt && ` • Completed ${formatDate(assessment.completedAt)}`}
+                        {assessment.completedAt && ` â€¢ Completed ${formatDate(assessment.completedAt)}`}
                       </CardDescription>
                     </div>
                     <div className="flex gap-2">

@@ -1,8 +1,7 @@
-import { getServerSession } from "next-auth"
+﻿import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import Link from "next/link"
-import DisclaimerBanner from "@/components/DisclaimerBanner"
 import { getAllProducts } from "@/lib/db-helpers-products"
 import { getAllCategories } from "@/lib/db-helpers-categories"
 import MarketplaceClient from "./MarketplaceClient"
@@ -43,7 +42,7 @@ export default async function ProductsPage() {
             href="/dashboard"
             className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 mb-2 inline-block"
           >
-            ← Back to Dashboard
+            â† Back to Dashboard
           </Link>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Marketplace</h1>
           <p className="text-gray-600 dark:text-gray-400 mt-2">
@@ -51,7 +50,6 @@ export default async function ProductsPage() {
           </p>
         </div>
 
-        <DisclaimerBanner />
 
         <MarketplaceClient
           products={productsWithCategories}

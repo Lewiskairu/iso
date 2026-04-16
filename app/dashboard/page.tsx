@@ -1,7 +1,6 @@
-import { getServerSession } from "next-auth"
+﻿import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
-import DisclaimerBanner from "@/components/DisclaimerBanner"
 import { getUserAssessmentProgress, getComplianceScore, getImprovementTrends } from "@/lib/analytics-helpers"
 import { queryOne } from "@/lib/db"
 import { ErrorBoundary } from "@/components/ErrorBoundary"
@@ -50,7 +49,6 @@ export default async function DashboardPage() {
           <p className="text-gray-600 dark:text-gray-400 mt-2">ISO Compliance Hub Dashboard</p>
         </div>
 
-        <DisclaimerBanner />
 
         <ErrorBoundary>
           <UserDashboardClient

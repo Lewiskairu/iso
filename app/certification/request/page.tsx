@@ -1,11 +1,10 @@
-"use client"
+﻿"use client"
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import DisclaimerBanner from "@/components/DisclaimerBanner"
 
 export default function CertificationRequestPage() {
   const router = useRouter()
@@ -109,7 +108,7 @@ export default function CertificationRequestPage() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <Card className="max-w-md">
           <CardContent className="pt-6 text-center">
-            <div className="text-green-600 text-5xl mb-4">✓</div>
+            <div className="text-green-600 text-5xl mb-4">âœ“</div>
             <h2 className="text-2xl font-bold mb-2">Request Submitted!</h2>
             <p className="text-gray-600 mb-6">
               Your certification consultation request has been submitted successfully.
@@ -129,7 +128,7 @@ export default function CertificationRequestPage() {
       <div className="container mx-auto px-4 py-8 max-w-3xl">
         <div className="mb-8">
           <Link href="/dashboard" className="text-blue-600 hover:text-blue-700 mb-2 inline-block">
-            ← Back to Dashboard
+            â† Back to Dashboard
           </Link>
           <h1 className="text-3xl font-bold text-gray-900">Request Certification Consultation</h1>
           <p className="text-gray-600 mt-2">
@@ -137,7 +136,6 @@ export default function CertificationRequestPage() {
           </p>
         </div>
 
-        <DisclaimerBanner />
 
         <Card>
           <CardHeader>

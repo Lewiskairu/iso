@@ -4,7 +4,7 @@ import { redirect } from "next/navigation"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import DisclaimerBanner from "@/components/DisclaimerBanner"
+
 import { getAssessmentById, getAnswersByAssessment } from "@/lib/db-helpers-assessments"
 import { getClausesByIsoStandard, getQuestionsByClause } from "@/lib/db-helpers-assessments"
 import {
@@ -76,7 +76,7 @@ export default async function AssessmentResultsPage({
           </p>
         </div>
 
-        <DisclaimerBanner />
+
 
         {/* Score Overview */}
         <div className="grid md:grid-cols-3 gap-6 mb-8">

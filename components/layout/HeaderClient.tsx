@@ -8,7 +8,16 @@ import { Button } from "@/components/ui/button"
 import { MobileSidebar } from "./MobileSidebar"
 import { ThemeToggle } from "./ThemeToggle"
 import CartIcon from "@/components/cart/CartIcon"
-
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { ProfileEditModal } from "@/components/auth/ProfileEditModal"
+import { LogOut, User } from "lucide-react"
 interface HeaderClientProps {
   companyName: string
   companyLogo: string
@@ -80,13 +89,39 @@ export default function HeaderClient({ companyName, companyLogo }: HeaderClientP
               </div>
               <CartIcon />
               <ThemeToggle />
-              <Button
-                variant="ghost"
-                onClick={() => signOut({ callbackUrl: "/" })}
-                className="hidden sm:inline-flex"
-              >
-                Sign Out
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative flex items-center gap-2 h-10 px-2 rounded-full ml-1">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 font-bold overflow-hidden border border-blue-200 dark:border-blue-800">
+                        {session.user?.image ? (
+                            <Image src={session.user.image} alt="Logo" width={32} height={32} className="object-cover" />
+                        ) : (
+                            (session?.user?.name || "U").charAt(0).toUpperCase()
+                        )}
+                    </div>
+                    <span className="hidden lg:inline text-xs font-medium text-gray-700 dark:text-gray-300">
+                        {(session?.user as any)?.companyName || session?.user?.name || "User"}
+                    </span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end" forceMount>
+                  <DropdownMenuLabel className="font-normal">
+                      <div className="flex flex-col space-y-1">
+                          <p className="text-sm font-medium leading-none">{session.user?.name}</p>
+                          <p className="text-xs leading-none text-muted-foreground">{session.user?.email}</p>
+                      </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                      <ProfileEditModal />
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="text-red-600 dark:text-red-400 cursor-pointer" onClick={() => signOut({ callbackUrl: "/" })}>
+                      <LogOut className="mr-2 h-4 w-4" />
+                      <span>Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </>
           ) : (
             <>
